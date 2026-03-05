@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Prédiction de Prix Immobilier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result.success {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 2px solid #2ecc71;
+        }
+        
+        .result.error {
+            background: #ffe6e6;
+            border: 2px solid #e74c3c;
+        }
+        
+        .price {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2ecc71;
+            margin: 15px 0;
+        }
+        
+        .details {
+            margin-top: 15px;
+            color: #555;
+            font-size: 0.95em;
+        }
+        
+        .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Estimateur de Prix Immobilier</h1>
+        <p class="subtitle">Machine Learning - Régression Linéaire</p>
+        
+        <form action="/predict" method="POST">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="size"> Superficie (m²)</label>
+                    <input type="number" 
+                           id="size" 
+                           name="size" 
+                           min="100" 
+                           max="5000" 
+                           value="{{ size if size else 1500 }}" 
+                            required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rooms"> Nombre de pièces</label>
+                    <input type="number" 
+                           id="rooms" 
+                           name="rooms" 
+                           min="2" 
+                           max="10" 
+                           value="{{ rooms if rooms else 4 }}" 
+                           required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="location"> Localisation</label>
+                <select id="location" name="location" required>
+                    <option value="urban" {% if location == 'urban' %}selected{% endif %}> Urbain (Ville)</option>
+                    <option value="suburban" {% if location == 'suburban' %}selected{% endif %}> Suburbain (Banlieue)</option>
+                    <option value="rural" {% if location == 'rural' %}selected{% endif %}> Rural (Campagne)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="condition"> État de la maison</label>
+                <select id="condition" name="condition" required>
+                    <option value="new" {% if condition == 'new' %}selected{% endif %}> Neuve</option>
+                    <option value="good" {% if condition == 'good' %}selected{% endif %}> Bon état</option>
+                    <option value="old" {% if condition == 'old' %}selected{% endif %}> Ancienne</option>
+                </select>
+            </div>
+            
+            <button type="submit"> Estimer le Prix</button>
+        </form>
+        
+        {% if success %}
+            {% if prediction %}
+            <div class="result success">
+                <div class="icon"></div>
+                <h2>Prix Estimé</h2>
+                <div class="price">{{ prediction }}</div>
+                <div class="details">
+                    <p><strong>Caractéristiques :</strong></p>
+                    <p> {{ size }} m² |  {{ rooms }} pièces</p>
+                    <p> {{ location }} |  {{ condition }}</p>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+        
+        {% if not success and error %}
+        <div class="result error">
+            <div class="icon"> </div>
+            <h2>Erreur</h2>
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="footer">
+            <p>Projet Machine Learning | 2026</p>
+            <p>R² Score: 0.8267 | RMSE: $18,991</p>
+        </div>
+    </div>
+</body>
+</html>
