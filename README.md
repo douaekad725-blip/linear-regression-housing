@@ -76,6 +76,6 @@ Distribué sous la licence MIT. Voir le fichier [`LICENSE`](LICENSE) pour plus d
 <div align="center">
 
  Si ce projet t'a été utile, n'hésite pas à mettre une étoile !
-Made  by DOUA KQDIRI 2026
+Made  by DOUA KADIRI 2026
 </div>
 ```
